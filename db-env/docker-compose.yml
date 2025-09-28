@@ -1,0 +1,36 @@
+version: "3.9"
+name: pharmacy-stack
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: pharmacydb
+    environment:
+      POSTGRES_USER: pharmacy
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: pharmacydb
+    ports:
+      - "5433:5432"
+    volumes:
+      - pharmacydb-data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pharmacy -d pharmacydb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  adminer:
+    image: adminer:latest
+    container_name: pharmacy-adminer
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8081:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+
+volumes:
+  pharmacydb-data:
+
